@@ -11,7 +11,7 @@
 
 ## Evidence and confidentiality
 
-- replaced obsolete aggregate summaries with final Table 2–4, calibration, stage-coverage, sensitivity, and repeated-seed transcriptions;
+- replaced obsolete aggregate summaries with final Tables 3–6, calibration, stage-coverage, sensitivity, and repeated-seed transcriptions;
 - separated synthetic execution results from field-derived aggregate evidence;
 - removed the protected-data adapter, source hashes, fixed site-like distances, and obsolete archived material from the current branch;
 - preserved Git history without rewriting or moving the existing release tag.
