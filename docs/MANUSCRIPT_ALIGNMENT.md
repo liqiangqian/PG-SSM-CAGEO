@@ -17,7 +17,7 @@
 | Four causal stages | `src/stages.py` and `tests/test_stage_causality.py` |
 | Untruncated Gaussian scoring | `src/evaluation.py` and `tests/test_gaussian_scoring.py` |
 | Deterministic/probabilistic/consistency metrics | `src/evaluation.py` |
-| Tables 2–4 aggregate evidence | `field_results/manuscript_table*.csv` |
+| Tables 3–6 aggregate evidence | `field_results/manuscript_table*.csv` |
 | Calibration and stage coverage | `field_results/manuscript_calibration.csv` and `manuscript_stage_coverage.csv` |
 | Sensitivity and repeated-seed summaries | `field_results/manuscript_sensitivity.csv` and `manuscript_seed_stability.csv` |
 | Public confidentiality boundary | `DATA_BOUNDARY.md` |
