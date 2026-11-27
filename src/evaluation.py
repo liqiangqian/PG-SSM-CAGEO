@@ -17,10 +17,10 @@ def _aligned(*arrays) -> list[np.ndarray]:
     return converted
 
 
-def deterministic_metrics(observed, predicted, mase_denominator: float) -> dict[str, float]:
+def deterministic_metrics(observed, predicted, persistence_mae: float) -> dict[str, float]:
     observed, predicted = _aligned(observed, predicted)
-    if mase_denominator <= 0 or not np.isfinite(mase_denominator):
-        raise ValueError("mase_denominator must be positive and finite.")
+    if persistence_mae <= 0 or not np.isfinite(persistence_mae):
+        raise ValueError("persistence_mae must be positive and finite.")
     error = observed - predicted
     variance = float(np.sum((observed - observed.mean()) ** 2))
     r2 = float("nan") if variance == 0 else 1.0 - float(np.sum(error**2)) / variance
@@ -28,7 +28,7 @@ def deterministic_metrics(observed, predicted, mase_denominator: float) -> dict[
         "rmse": float(np.sqrt(np.mean(error**2))),
         "mae": float(np.mean(np.abs(error))),
         "r2": float(r2),
-        "mase": float(np.mean(np.abs(error)) / mase_denominator),
+        "rmae_7d": float(np.mean(np.abs(error)) / persistence_mae),
     }
 
 
