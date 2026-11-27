@@ -31,11 +31,11 @@ class GaussianScoringTests(unittest.TestCase):
         self.assertEqual(first, gaussian_metrics(self.y, self.mu, self.log_variance))
 
     def test_deterministic_metrics_have_hand_checked_values(self):
-        score = deterministic_metrics(np.array([1.0, 2.0, 3.0]), np.array([1.0, 2.0, 2.0]), mase_denominator=0.5)
+        score = deterministic_metrics(np.array([1.0, 2.0, 3.0]), np.array([1.0, 2.0, 2.0]), persistence_mae=0.5)
         self.assertAlmostEqual(score["rmse"], math.sqrt(1.0 / 3.0))
         self.assertAlmostEqual(score["mae"], 1.0 / 3.0)
         self.assertAlmostEqual(score["r2"], 0.5)
-        self.assertAlmostEqual(score["mase"], 2.0 / 3.0)
+        self.assertAlmostEqual(score["rmae_7d"], 2.0 / 3.0)
 
     def test_calibration_and_consistency_names_are_final(self):
         table = calibration_table(self.y, self.mu, self.log_variance, levels=(0.5, 0.9))
