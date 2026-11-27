@@ -25,7 +25,7 @@ class EvidenceConsistencyTests(unittest.TestCase):
         self.assertEqual(primary["PG-SSM"]["RMSE"], "0.455")
         self.assertEqual(primary["PG-SSM"]["MAE"], "0.357")
         self.assertEqual(primary["PG-SSM"]["R2"], "0.933")
-        self.assertEqual(primary["PG-SSM"]["MASE"], "0.867")
+        self.assertEqual(primary["PG-SSM"]["rMAE_7d"], "0.867")
         self.assertEqual(probabilistic["PG-SSM"]["PI90_count"], "34/38")
         self.assertEqual(probabilistic["PG-SSM"]["coverage_percent"], "89.5")
         self.assertEqual(probabilistic["PG-SSM"]["CRPS"], "0.255")
