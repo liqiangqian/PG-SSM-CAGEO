@@ -66,9 +66,11 @@ The demo writes `field_results/synthetic_results.json`. Its values are demonstra
 
 The synthetic data are intended for code execution, schema checks, dimensional checks, causal preprocessing verification, and workflow verification. They are not intended to reproduce site-specific numerical values, confidential trajectories, industrial operating records, or exact field-derived manuscript metrics.
 
-## Leakage-safe preprocessing
+## Leakage-safe preprocessing and input parity
 
 The public pipeline retains an assay-observation mask and days-since-assay feature. Historical assay inputs use causal last-observation-carried-forward only: no backward filling, future-target interpolation, or future assay is permitted. Normalization is fitted on training rows only, sample partition is determined by target day, histories may cross an earlier partition boundary, and scoring is restricted to assay-observed target days.
+
+All benchmark models in the primary five-spot experiment shared the same core temporal and operational covariates: causal PLS uranium history (with observation mask and assay-recency feature), daily injection and extraction flows, solution `pH`, and dissolved oxygen (`DO`). Five-spot geometric information was additionally supplied to graph-structured models. Wider wellfield monitoring indicators listed in Supplementary Table S2 (working frequency, daily/cumulative volumes, electrical conductivity, bicarbonate, sulfate, liquid-solid ratio, cumulative metal recovery, and leaching rate) were excluded from primary benchmark inputs to maintain strict input parity.
 
 Flow variables use training-only min-max scaling and enter the multiplicative graph modulation directly. Other model features use training-only z-score scaling. The synthetic reference configuration follows the manuscript-selected architecture settings: hidden size 64, dropout 0.10, additive slow/fast fusion, and Adam learning rate `1e-3`.
 
@@ -93,21 +95,23 @@ In the manuscript ablation nomenclature, `w/o spatial coupling` removes off-diag
 
 ## Evaluation
 
-- Deterministic: RMSE, MAE, R², MASE.
-- Probabilistic: interval coverage, mean interval width, NLL, CRPS, Winkler score, sharpness, PIT, and multi-level calibration.
-- Physical consistency: Negative prediction rate, Rate violation, and Stage violation.
+- Deterministic (Table 4 & Fig. 4): `RMSE`, `MAE`, `R²`, and **relative MAE to 7-day persistence (`rMAE_7d`)**:
+  $$\mathrm{rMAE}_{7\mathrm{d}} = \frac{\mathrm{MAE}_{\mathrm{model,test}}}{\mathrm{MAE}_{\mathrm{persistence,test}}}$$
+  where the denominator is the 7-day persistence MAE on the same frozen test set (`0.411 mg L⁻¹` in the primary field study), so 7-day persistence equals `1.000` by construction and values below `1.0` indicate lower test MAE than persistence (distinct from the standard in-sample training-scaled MASE).
+- Probabilistic (Table 5 & Fig. 5): interval coverage (`PI90`), mean interval width, `NLL`, `CRPS`, Winkler score, sharpness, PIT, and multi-level calibration.
+- Physical consistency (Table 6 & Fig. 6): Negative prediction rate, Rate violation, and Stage violation.
 
-Baseline selection is recorded in `configs/manuscript_demo.json`. In particular, TFT uses Validation NLL / RMSE, whereas DeepAR uses Validation NLL / CRPS. The other listed baselines use their specified validation RMSE criteria.
+Baseline selection is recorded in `configs/manuscript_demo.json` and Supplementary Tables S3 & S15. In particular, `PG-SSM` uses Validation NLL with RMSE tie-break; `TFT` uses Validation NLL / RMSE; `DeepAR` uses Validation NLL / CRPS; classical filters (`Kalman`, `EKF`, `UKF`) evaluated Validation RMSE / 1-step filtering NLL during `Q/R` selection (multi-step `H = 7` predictive intervals were not archived in the frozen bundle); and the remaining deterministic baselines use Validation RMSE.
 
 ## Reproducibility configuration
 
 The default public configuration uses `L = 28`, `H = 7`, primary seed `43`, and graph weights `alpha = beta = 1.0`. Repeated-seed stability for seeds 41–45 is reported only for PG-SSM, LSTM, TCN, and N-BEATS.
 
-Gaussian NLL uses the complete untruncated Gaussian expression, including `log(2*pi)`. MASE uses the training-period 7-day naive scaling denominator.
+Gaussian NLL uses the complete untruncated Gaussian expression, including `log(2*pi)`. `rMAE_7d` uses the same-test-set 7-day persistence MAE denominator (`0.411 mg L⁻¹` on the frozen `n = 38` primary test targets).
 
 ## R3 manuscript summary
 
-In the R3 submission (`Tables 1–6`, `Figs. 1–6`), the confidential field study spans `490` calendar days under a chronological `346/72/72` day split (`282` raw / `254` eligible training targets, `47` validation targets, and `n = 38` frozen assay-observed test targets). On the frozen test set (`n = 38`), PG-SSM achieves `RMSE = 0.455 mg L⁻¹`, `MAE = 0.357 mg L⁻¹`, `R² = 0.933`, `MASE = 0.867`, and `PI90 = 34/38 (89.5%)`. The benchmark suite comprises `17` deterministic models in Table 4 and Fig. 4d, plus the Table 5 probabilistic extension of the engineering lag model (`18` entries in SI Table S15). Aggregate manuscript transcriptions are stored in `field_results/`.
+In the R3 submission (`Tables 1–6`, `Figs. 1–6`), the confidential field study spans `490` calendar days under a chronological `346/72/72` day split (`282` raw / `254` eligible training targets, `47` validation targets, and `n = 38` frozen assay-observed test targets). On the frozen test set (`n = 38`), PG-SSM achieves `RMSE = 0.455 mg L⁻¹`, `MAE = 0.357 mg L⁻¹`, `R² = 0.933`, `rMAE_7d = 0.867`, and `PI90 = 34/38 (89.5%)`. The benchmark suite comprises `17` deterministic models in Table 4 and Fig. 4d, plus the Table 5 probabilistic extension of the engineering lag model (`18` entries in SI Table S15). Aggregate manuscript transcriptions are stored in `field_results/`.
 
 ## Manuscript evidence boundary
 
