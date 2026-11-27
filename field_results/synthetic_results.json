@@ -15,8 +15,8 @@
   },
   "synthetic_deterministic_metrics": {
     "mae": 0.43186938762664795,
-    "mase": 7.640088765525137,
     "r2": -11.352907016009596,
+    "rmae_7d": 7.640088765525137,
     "rmse": 0.4496601092932433
   },
   "synthetic_only": true,
