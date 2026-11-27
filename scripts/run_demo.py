@@ -114,24 +114,18 @@ def run_demo(config_path: Path, epochs: int, output_path: Path) -> dict:
         mean_z, log_variance_z, affinity = model(torch.from_numpy(test.x))
     normalizer = test.normalizer
     observed = test.y * normalizer.target_std + normalizer.target_mean
+    last_observed = test.last_observed * normalizer.target_std + normalizer.target_mean
     predicted = mean_z.numpy() * normalizer.target_std + normalizer.target_mean
     log_variance = log_variance_z.numpy() + 2.0 * np.log(normalizer.target_std)
-    central_training = frame.loc[
-        (frame["well_role"] == "central_extraction")
-        & (frame["day"] <= int(len(frame["day"].unique()) * config["split"]["train_fraction"]) - 1),
-        ["day", "uranium_assay"],
-    ].sort_values("day")
-    training_daily = central_training["uranium_assay"].ffill().dropna()
-    seven_day_errors = training_daily.diff(int(config["horizon_days"])).dropna().abs()
-    if seven_day_errors.empty:
-        raise ValueError("Training data do not support the 7-day naive MASE denominator.")
-    mase_denominator = float(seven_day_errors.mean())
+    persistence_mae = float(np.mean(np.abs(observed - last_observed)))
+    if persistence_mae <= 0.0 or not np.isfinite(persistence_mae):
+        raise ValueError("Test data do not support a positive finite 7-day persistence MAE.")
     stages = _stages(test, config)
-    metrics = deterministic_metrics(observed, predicted, mase_denominator)
+    metrics = deterministic_metrics(observed, predicted, persistence_mae)
     probabilistic = gaussian_metrics(observed, predicted, log_variance)
     consistency = physical_consistency(
         predicted,
-        test.last_observed * normalizer.target_std + normalizer.target_mean,
+        last_observed,
         stages,
         horizon=int(config["horizon_days"]),
         delta_max=float(config["stage"]["Delta_max"]),
