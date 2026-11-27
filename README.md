@@ -105,11 +105,15 @@ The default public configuration uses `L = 28`, `H = 7`, primary seed `43`, and 
 
 Gaussian NLL uses the complete untruncated Gaussian expression, including `log(2*pi)`. MASE uses the training-period 7-day naive scaling denominator.
 
+## R3 manuscript summary
+
+In the R3 submission (`Tables 1–6`, `Figs. 1–6`), the confidential field study spans `490` calendar days under a chronological `346/72/72` day split (`282` raw / `254` eligible training targets, `47` validation targets, and `n = 38` frozen assay-observed test targets). On the frozen test set (`n = 38`), PG-SSM achieves `RMSE = 0.455 mg L⁻¹`, `MAE = 0.357 mg L⁻¹`, `R² = 0.933`, `MASE = 0.867`, and `PI90 = 34/38 (89.5%)`. The benchmark suite comprises `17` deterministic models in Table 4 and Fig. 4d, plus the Table 5 probabilistic extension of the engineering lag model (`18` entries in SI Table S15). Aggregate manuscript transcriptions are stored in `field_results/`.
+
 ## Manuscript evidence boundary
 
 The repository supports code reproducibility, schema and dimensional checks, workflow verification, and consistency checking of released aggregate evidence.
 
-Independent recomputation of confidential field-derived Tables 2–4, Figs. 5–7, residual diagnostics, and field sensitivity analyses requires authorized access to the protected industrial inputs and frozen field-level result bundle. Public synthetic data are not manuscript field data, and running the demo does not reproduce exact manuscript results.
+Independent recomputation of confidential field-derived Tables 3–6, Figures 2(b)–6 (and full manuscript Tables 1–6, Figs. 1–6), residual diagnostics, and field sensitivity analyses requires authorized access to the protected industrial inputs and frozen field-level result bundle. Public synthetic data are not manuscript field data, and running the demo does not reproduce exact manuscript results.
 
 See [DATA_BOUNDARY.md](DATA_BOUNDARY.md) for the full public/not-public inventory.
 
