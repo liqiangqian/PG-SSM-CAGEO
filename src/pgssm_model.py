@@ -69,7 +69,7 @@ class PGSSM(nn.Module):
         self.register_buffer("distances", torch.as_tensor(distances, dtype=torch.float32))
         self.graph_encoder = nn.Sequential(nn.Linear(input_features, hidden), nn.Tanh())
         self.slow_branch = nn.GRU(hidden, hidden, batch_first=True)
-        self.fast_branch = nn.GRU(5, hidden, batch_first=True)
+        self.fast_branch = nn.GRU(4, hidden, batch_first=True)
         self.dropout = nn.Dropout(float(dropout))
         self.gaussian_head = nn.Linear(hidden, 2)
 
@@ -90,7 +90,7 @@ class PGSSM(nn.Module):
         receiving_state = self.graph_encoder(messages[:, :, 0, :])
         slow_state, _ = self.slow_branch(receiving_state)
         fast_inputs = torch.cat(
-            [x[:, :, 0, 4:7], injection_flow.mean(dim=-1, keepdim=True), extraction_flow.unsqueeze(-1)],
+            [extraction_flow.unsqueeze(-1), injection_flow.mean(dim=-1, keepdim=True), x[:, :, 0, 5:7]],
             dim=-1,
         )
         fast_state, _ = self.fast_branch(fast_inputs)
